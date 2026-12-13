@@ -36,6 +36,13 @@ public class SequencesDto : MessageDto
         },
         new()
         {
+            Id = "developer-verification-rf",
+            Name = "Developer verification RF",
+            Description = "Developer sequence. Verifies RF performance. Requires 1x N5181A.",
+            Type = "developer"
+        },
+        new()
+        {
             Id = "developer-hwid",
             Name = "Developer HWID",
             Description = "Developer sequence. HWID input.",

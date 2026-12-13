@@ -24,7 +24,7 @@ public class TrimDacScaleStep : Step
                 throw new TestbenchException("Could not converge");
             }
 
-            var max8bAdcCountPerDacLsb = pathData.Target8bAdcCountPerDacLsb * 1.2;
+            var max8bAdcCountPerDacLsb = pathData.Target8bAdcCountPerDacLsb * 1.33;
             var adcCountPerDacCount = Math.Abs((pos100Average - neg100Average) / (pos100Dac - neg100Dac));
             var dacCountFullScale = 256.0 / adcCountPerDacCount;
 

@@ -9,6 +9,7 @@ public class BodePlotStep : Step
     public required PgaPreampGain PgaPreampGain { get; set; }
     public required int PgaLadder { get; set; }
     public required bool Attenuator { get; set; }
+    public required ThunderscopeCoupling Coupling { get; set; }
     public required uint SampleRateHz { get; set; }
     public required uint MaxFrequency { get; set; }
 
@@ -45,12 +46,16 @@ public class BodePlotStep : Step
 
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
             var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
-            Instruments.Instance.SetThunderscopeCalManual50R(ChannelIndex, Attenuator, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.BwFull, variables.FrontEndSettlingTimeMs);
+            Instruments.Instance.SetThunderscopeCalManual50R(ChannelIndex, Attenuator, Coupling, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.BwFull, 5000);
 
             Logger.Instance.Log(LogLevel.Information, Index, Status.Running, $"Ch{ChannelIndex + 1}, {amplitudeVpp:F4} Vpp");
             //var zeroValue = Utility.GetAndCheckSigGenZero(channelIndex, pathConfig, variables, cancellationToken);
 
             var frequenciesHz = new List<uint>();
+            
+            for (uint f = 20; f < 100; f+=20)
+                frequenciesHz.Add(f);
+            
             uint startFrequencyHz = 100;
             int pointsPerDecade = 40;
             var nyquistFrequency = SampleRateHz / 2;
@@ -80,8 +85,8 @@ public class BodePlotStep : Step
 
             var bodePoints = new Dictionary<uint, double>();
 
-            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, frequenciesHz[0]);
-            var signalAtRef = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, frequenciesHz[0], SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercentAtRef) * scaleFactor;
+            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, 100);
+            var signalAtRef = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, 100, SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercentAtRef) * scaleFactor;
 
             foreach (var frequencyHz in frequenciesHz)
             {

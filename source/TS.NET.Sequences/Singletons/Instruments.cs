@@ -176,12 +176,16 @@ public class Instruments
         thunderScope?.SetChannelManualControl(channelIndex, frontend);
         Thread.Sleep(frontEndSettlingTimeMs);
     }
-
     public void SetThunderscopeCalManual50R(int channelIndex, bool attenuator, ushort dac, byte dpot, PgaPreampGain pgaPreampGain, byte pgaLadderAttenuation, ThunderscopeBandwidth pgaFilter, int frontEndSettlingTimeMs)
+    {
+        SetThunderscopeCalManual50R(channelIndex, attenuator, ThunderscopeCoupling.DC, dac, dpot, pgaPreampGain, pgaLadderAttenuation, pgaFilter, frontEndSettlingTimeMs);
+    }
+    
+    public void SetThunderscopeCalManual50R(int channelIndex, bool attenuator, ThunderscopeCoupling coupling, ushort dac, byte dpot, PgaPreampGain pgaPreampGain, byte pgaLadderAttenuation, ThunderscopeBandwidth pgaFilter, int frontEndSettlingTimeMs)
     {
         var frontend = new ThunderscopeChannelFrontendManualControl
         {
-            Coupling = ThunderscopeCoupling.DC,
+            Coupling = coupling,
             Termination = ThunderscopeTermination.FiftyOhm,
             Attenuator = attenuator ? (byte)1 : (byte)0,
             DAC = dac,

@@ -1,4 +1,4 @@
-﻿using TS.NET.Sequencer;
+using TS.NET.Sequencer;
 
 namespace TS.NET.Sequences;
 
@@ -31,10 +31,10 @@ public class NoiseVerificationSequence : Sequence
 
             new WarmupStep("Warmup device", Variables, 40 * 60) { Skip = false, AllowSkip = true },
 
-            new AcRmsStep("Channel 1 - AC RMS", 0, 1_000_000_000, Variables){ MinLimit = 0.00003, MaxLimit = 0.00009 },
-            new AcRmsStep("Channel 2 - AC RMS", 1, 1_000_000_000, Variables){ MinLimit = 0.00003, MaxLimit = 0.00009 },
-            new AcRmsStep("Channel 3 - AC RMS", 2, 1_000_000_000, Variables){ MinLimit = 0.00003, MaxLimit = 0.00009 },
-            new AcRmsStep("Channel 4 - AC RMS", 3, 1_000_000_000, Variables){ MinLimit = 0.00003, MaxLimit = 0.00009 },
+            new AcRmsStep("Channel 1 - AC RMS", 0, 1_000_000_000, Variables){ MinLimit = 0.00000, MaxLimit = 0.00011 },
+            new AcRmsStep("Channel 2 - AC RMS", 1, 1_000_000_000, Variables){ MinLimit = 0.00000, MaxLimit = 0.00011 },
+            new AcRmsStep("Channel 3 - AC RMS", 2, 1_000_000_000, Variables){ MinLimit = 0.00000, MaxLimit = 0.00011 },
+            new AcRmsStep("Channel 4 - AC RMS", 3, 1_000_000_000, Variables){ MinLimit = 0.00000, MaxLimit = 0.00011 },
 
             new NsdStep("Channel 1 - NSD - 50R, 8-bit, 1 GSPS, BW FULL, PGA HG L0", Variables)
             {

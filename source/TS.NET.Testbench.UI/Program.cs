@@ -1,4 +1,4 @@
-﻿using Photino.NET;
+using Photino.NET;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.CompilerServices;
@@ -165,6 +165,18 @@ class Program
                                     sequence = newSequence;
                                     break;
                                 }
+                            case "developer-verification-rf":
+                                {
+                                    var newVariables = new FactoryVariables
+                                    {
+                                        SigGen1Host = settings.SigGen1Ip,
+                                        SigGen2Host = settings.SigGen2Ip
+                                    };
+                                    var newSequence = new DeveloperVerificationSequenceRF(modalUiContext, newVariables);
+                                    variables = newVariables;
+                                    sequence = newSequence;
+                                    break;
+                                }    
                             case "developer-hwid":
                                 {
                                     var newVariables = new SelfCalibrationVariables() { };
