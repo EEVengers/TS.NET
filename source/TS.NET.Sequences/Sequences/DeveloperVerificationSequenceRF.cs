@@ -18,15 +18,8 @@ public class DeveloperVerificationSequenceRF : Sequence
     {
         Steps =
         [
-            new ModalDialogStep("Cable check", modalUiContext)
-            {
-                Title = "Cable check",
-                Message = "Are cables connected from rf gen to channel 1?",
-                Buttons = DialogButtons.YesNo, 
-                Icon = DialogIcon.Question
-            },
             new InitialiseDeviceStep("Initialise device", Variables),
-            new InitialiseSigGensStep("Initialise signal generators", Variables),
+            new InitialiseSigGenRFStep("Initialise signal generators", Variables),
             new LoadCalibrationFromUserCalStep("Load calibration from device", Variables),
 
             new WarmupStep("Warmup device", Variables, 40 * 60)
@@ -56,14 +49,6 @@ public class DeveloperVerificationSequenceRF : Sequence
                 MaxFrequency = 490_000_000
             },
 
-            new ModalDialogStep("Cable check", modalUiContext)
-            {
-                Title = "Cable check",
-                Message = "Are cables connected from rf gen to channel 2?",
-                Buttons = DialogButtons.YesNo, 
-                Icon = DialogIcon.Question
-            },
-
             new BodePlotStepRF("Channel 2 - Attenuator off", Variables)
             {
                 ChannelIndex = 1,
@@ -85,14 +70,6 @@ public class DeveloperVerificationSequenceRF : Sequence
                 MaxFrequency = 490_000_000
             },
 
-            new ModalDialogStep("Cable check", modalUiContext)
-            {
-                Title = "Cable check",
-                Message = "Are cables connected from rf gen to channel 3?",
-                Buttons = DialogButtons.YesNo, 
-                Icon = DialogIcon.Question
-            },
-
             new BodePlotStepRF("Channel 3 - Attenuator off", Variables)
             {
                 ChannelIndex = 2,
@@ -112,14 +89,6 @@ public class DeveloperVerificationSequenceRF : Sequence
                 Attenuator = true,
                 SampleRateHz = 1_000_000_000,
                 MaxFrequency = 490_000_000
-            },
-
-            new ModalDialogStep("Cable check", modalUiContext)
-            {
-                Title = "Cable check",
-                Message = "Are cables connected from rf gen to channel 4?",
-                Buttons = DialogButtons.YesNo, 
-                Icon = DialogIcon.Question
             },
 
             new BodePlotStepRF("Channel 4 - Attenuator off", Variables)
@@ -197,7 +166,7 @@ public class DeveloperVerificationSequenceRF : Sequence
                 Action = (CancellationToken cancellationToken) => 
                 {
                     Instruments.Instance.Close();
-                    SigGens.Instance.Close();
+                    SigGenRF.Instance.Close();
                     return Sequencer.Status.Done;
                 }
             },

@@ -58,12 +58,12 @@ public class TrimStep2 : ModalUiStep
                 amplitudeVpp = 5.0;
             }
 
-            SigGens.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
-            SigGens.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
-            SigGens.Instance.SetSdgParameterOffset(ChannelIndex, 0);
+            SigGen.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
+            SigGen.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
+            SigGen.Instance.SetSdgParameterOffset(ChannelIndex, 0);
 
-            SigGens.Instance.SetSdgArbitraryBurstList(ChannelIndex, amplitudeVpp, ArbProfile!.SampleRateHz, waveName: ArbProfile.Name);
-            SigGens.Instance.SetSdgChannel([ChannelIndex]);
+            SigGen.Instance.SetSdgArbitraryBurstList(ChannelIndex, amplitudeVpp, ArbProfile!.SampleRateHz, waveName: ArbProfile.Name);
+            SigGen.Instance.SetSdgChannel(ChannelIndex);
 
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
             var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
@@ -88,7 +88,7 @@ public class TrimStep2 : ModalUiStep
                     {
                         Instruments.Instance.GetSingleRisingEdgeTriggeredCaptureI8((TriggerChannel)(ChannelIndex + 1), bufferArray.Length, 1, buffer, pathCalibration, triggerLevelV: 0.0f, onAfterFirstRead: () =>
                         {
-                            SigGens.Instance.TriggerSdgManualBurst(ChannelIndex);
+                            SigGen.Instance.TriggerSdgManualBurst(ChannelIndex);
                         });
                         break;
                     }

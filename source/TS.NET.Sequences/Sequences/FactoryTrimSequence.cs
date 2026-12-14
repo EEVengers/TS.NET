@@ -96,11 +96,11 @@ public class FactoryTrimSequence : Sequence
             {
                 Action = (CancellationToken cancellationToken) =>
                 {
-                    trimPotArbWaveform.Length = SigGens.Instance.LoadSdgArbitraryBurstList(0, trimPotArbWaveform.SampleRateHz, trimPotArbWaveform.Frequencies, trimPotArbWaveform.CyclesPerFrequency, waveName: trimPotArbWaveform.Name, waveShape: SigGens.ArbitraryWaveShape.Square);
-                    SigGens.Instance.LoadSdgArbitraryBurstList(2, trimPotArbWaveform.SampleRateHz, trimPotArbWaveform.Frequencies, trimPotArbWaveform.CyclesPerFrequency, waveName: trimPotArbWaveform.Name, waveShape: SigGens.ArbitraryWaveShape.Square);
+                    trimPotArbWaveform.Length = SigGen.Instance.LoadSdgArbitraryBurstList(0, trimPotArbWaveform.SampleRateHz, trimPotArbWaveform.Frequencies, trimPotArbWaveform.CyclesPerFrequency, waveName: trimPotArbWaveform.Name, waveShape: SigGen.ArbitraryWaveShape.Square);
+                    SigGen.Instance.LoadSdgArbitraryBurstList(2, trimPotArbWaveform.SampleRateHz, trimPotArbWaveform.Frequencies, trimPotArbWaveform.CyclesPerFrequency, waveName: trimPotArbWaveform.Name, waveShape: SigGen.ArbitraryWaveShape.Square);
 
-                    trimCapArbWaveform.Length = SigGens.Instance.LoadSdgArbitraryBurstList(0, trimCapArbWaveform.SampleRateHz, trimCapArbWaveform.Frequencies, trimCapArbWaveform.CyclesPerFrequency, waveName: trimCapArbWaveform.Name, waveShape: SigGens.ArbitraryWaveShape.Square);
-                    SigGens.Instance.LoadSdgArbitraryBurstList(2, trimCapArbWaveform.SampleRateHz, trimCapArbWaveform.Frequencies, trimCapArbWaveform.CyclesPerFrequency, waveName: trimCapArbWaveform.Name, waveShape: SigGens.ArbitraryWaveShape.Square);
+                    trimCapArbWaveform.Length = SigGen.Instance.LoadSdgArbitraryBurstList(0, trimCapArbWaveform.SampleRateHz, trimCapArbWaveform.Frequencies, trimCapArbWaveform.CyclesPerFrequency, waveName: trimCapArbWaveform.Name, waveShape: SigGen.ArbitraryWaveShape.Square);
+                    SigGen.Instance.LoadSdgArbitraryBurstList(2, trimCapArbWaveform.SampleRateHz, trimCapArbWaveform.Frequencies, trimCapArbWaveform.CyclesPerFrequency, waveName: trimCapArbWaveform.Name, waveShape: SigGen.ArbitraryWaveShape.Square);
 
                     return Sequencer.Status.Done;
                 }
@@ -211,7 +211,7 @@ public class FactoryTrimSequence : Sequence
                 Action = (CancellationToken cancellationToken) =>
                 {
                     Instruments.Instance.Close();
-                    SigGens.Instance.Close();
+                    SigGen.Instance.Close();
                     return Sequencer.Status.Done;
                 }
             },

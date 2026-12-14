@@ -65,8 +65,8 @@ public static class Utility
             cancellationToken.ThrowIfCancellationRequested();
             var high = path.Target8bAdcCountPerDacLsb * 2;
             var low = path.Target8bAdcCountPerDacLsb * -2;
-            SigGens.Instance.SetSdgChannel([channelIndex]);
-            SigGens.Instance.SetSdgParameterOffset(channelIndex, zeroValue);
+            SigGen.Instance.SetSdgChannel(channelIndex);
+            SigGen.Instance.SetSdgParameterOffset(channelIndex, zeroValue);
             Thread.Sleep(100);
             average = Instruments.Instance.GetThunderscopeAverage(channelIndex, sampleCount: 10_000_000);
             if (average >= low && average <= high)
@@ -137,11 +137,11 @@ public static class Utility
         for (double amplitude = pathConfig.SigGenAmplitudeStart; amplitude <= 5; amplitude += pathConfig.SigGenAmplitudeStep)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            SigGens.Instance.SetSdgChannel([channelIndex]);
-            SigGens.Instance.SetSdgSine(channelIndex);
-            SigGens.Instance.SetSdgParameterAmplitude(channelIndex, amplitude);
-            SigGens.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
-            SigGens.Instance.SetSdgParameterOffset(channelIndex, zeroValue);
+            SigGen.Instance.SetSdgChannel(channelIndex);
+            SigGen.Instance.SetSdgSine(channelIndex);
+            SigGen.Instance.SetSdgParameterAmplitude(channelIndex, amplitude);
+            SigGen.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
+            SigGen.Instance.SetSdgParameterOffset(channelIndex, zeroValue);
             Thread.Sleep(10);
 
             var adcPP = Instruments.Instance.GetThunderscopeAdcPeakPeakAtFrequencyLsq(channelIndex, frequencyHz, sampleRateHz, out int range);

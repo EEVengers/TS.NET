@@ -21,7 +21,7 @@ public class AttenuatorStep : Step
             Instruments.Instance.SetThunderscopeChannel([channelIndex]);
             Instruments.Instance.SetThunderscopeResolution(AdcResolution.EightBit);
             Instruments.Instance.SetThunderscopeRate(sampleRateHz);
-            SigGens.Instance.SetSdgChannel([channelIndex]);
+            SigGen.Instance.SetSdgChannel(channelIndex);
 
             var pathCalibration = Utility.GetChannelPathCalibration(channelIndex, PgaPreampGain.Low, pgaLadder: 7, variables);
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
@@ -29,17 +29,17 @@ public class AttenuatorStep : Step
 
 
             const uint frequencyHz = 1000;
-            SigGens.Instance.SetSdgChannel([channelIndex]);
-            SigGens.Instance.SetSdgSine(channelIndex);
-            SigGens.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
-            SigGens.Instance.SetSdgParameterOffset(channelIndex, 0);
+            SigGen.Instance.SetSdgChannel(channelIndex);
+            SigGen.Instance.SetSdgSine(channelIndex);
+            SigGen.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
+            SigGen.Instance.SetSdgParameterOffset(channelIndex, 0);
             Thread.Sleep(10);
 
             
-            SigGens.Instance.SetSdgParameterAmplitude(channelIndex, 0.4);
+            SigGen.Instance.SetSdgParameterAmplitude(channelIndex, 0.4);
             Instruments.Instance.SetThunderscopeCalManual1M(channelIndex, attenuator: false, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.Bw20M, variables.FrontEndSettlingTimeMs);
             var adcPpNoAttenuator = Instruments.Instance.GetThunderscopeAdcPeakPeakAtFrequencyLsq(channelIndex, frequencyHz, sampleRateHz, out int range);
-            SigGens.Instance.SetSdgParameterAmplitude(channelIndex, 20.0);
+            SigGen.Instance.SetSdgParameterAmplitude(channelIndex, 20.0);
             Instruments.Instance.SetThunderscopeCalManual1M(channelIndex, attenuator: true, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.Bw20M, variables.FrontEndSettlingTimeMs);
             var adcPpAttenuator = Instruments.Instance.GetThunderscopeAdcPeakPeakAtFrequencyLsq(channelIndex, frequencyHz, sampleRateHz, out range);
             var scale = Math.Round(50.0 * (adcPpNoAttenuator / adcPpAttenuator), 3);

@@ -54,12 +54,12 @@ public class TrimStep : ModalUiStep
             {
                 amplitudeVpp = 5.0;
             }
-            SigGens.Instance.SetSdgChannel([ChannelIndex]);
-            SigGens.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
-            SigGens.Instance.SetSdgSine(ChannelIndex);
-            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, 1000);
-            SigGens.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
-            SigGens.Instance.SetSdgParameterOffset(ChannelIndex, 0);
+            SigGen.Instance.SetSdgChannel(ChannelIndex);
+            SigGen.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
+            SigGen.Instance.SetSdgSine(ChannelIndex);
+            SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, 1000);
+            SigGen.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
+            SigGen.Instance.SetSdgParameterOffset(ChannelIndex, 0);
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
             var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
             Instruments.Instance.SetThunderscopeCalManual50R(ChannelIndex, Attenuator, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.BwFull, variables.FrontEndSettlingTimeMs);
@@ -71,13 +71,13 @@ public class TrimStep : ModalUiStep
                 cancellationToken.ThrowIfCancellationRequested();
 
                 var bodePoints = new Dictionary<uint, double>();
-                SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, BodeFrequencies![0]);
+                SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, BodeFrequencies![0]);
                 var signalAtRef = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, BodeFrequencies[0], SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercentAtRef) * scaleFactor;
                 bodePoints[BodeFrequencies[0]] = 1.0;
                 for (int i = 1; i < BodeFrequencies.Length && continueLoop; i++)
                 {                   
                     cancellationToken.ThrowIfCancellationRequested();
-                    SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, BodeFrequencies[i]);
+                    SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, BodeFrequencies[i]);
                     var signalAtFrequency = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, BodeFrequencies[i], SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercent) * scaleFactor;
                     // Normalise relative to the reference measurement
                     double normalised = signalAtFrequency / signalAtRef;

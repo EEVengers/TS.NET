@@ -470,7 +470,7 @@ public class DeveloperVerificationSequence : Sequence
                 Action = (CancellationToken cancellationToken) => 
                 {
                     Instruments.Instance.Close();
-                    SigGens.Instance.Close();
+                    SigGen.Instance.Close();
                     return Sequencer.Status.Done;
                 }
             },

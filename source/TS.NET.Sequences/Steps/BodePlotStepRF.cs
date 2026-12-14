@@ -36,16 +36,6 @@ public class BodePlotStepRF : Step
                 amplitudeVpp = 5.0;
             }
 
-            SigGens.Instance.SetSdgChannel([ChannelIndex]);
-            SigGens.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
-            SigGens.Instance.SetSdgSine(ChannelIndex);
-            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, 1000);
-            SigGens.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
-            SigGens.Instance.SetSdgParameterOffset(ChannelIndex, 0);
-
-            var mxg = new TcpScpiConnection();
-            mxg.Open("192.168.2.4", 5025);
-
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
             var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
             Instruments.Instance.SetThunderscopeCalManual50R(ChannelIndex, Attenuator, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, ThunderscopeBandwidth.BwFull, variables.FrontEndSettlingTimeMs);
@@ -83,16 +73,14 @@ public class BodePlotStepRF : Step
 
             var bodePoints = new Dictionary<uint, double>();
 
-            //SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, frequenciesHz[0]);
-            mxg.WriteLine($":SOUR:FREQ:CW {frequenciesHz[0]}");
+            SigGenRF.Instance.SetMxgParameterFrequency(ChannelIndex, frequenciesHz[0]);
             Thread.Sleep(100);
             var signalAtRef = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, frequenciesHz[0], SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercentAtRef) * scaleFactor;
 
             foreach (var frequencyHz in frequenciesHz)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                //SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, frequencyHz);
-                mxg.WriteLine($":SOUR:FREQ:CW {frequencyHz}");
+                SigGenRF.Instance.SetMxgParameterFrequency(ChannelIndex, frequencyHz);
                 Thread.Sleep(100);
                 var frequencyToSearch = frequencyHz;
                 if (frequencyHz > nyquistFrequency)
@@ -153,7 +141,6 @@ public class BodePlotStepRF : Step
                 };
             Result!.Metadata!.Add(tableMetadata);
             Result!.Metadata!.Add(metadata);
-            mxg.Close();
             Logger.Instance.Log(LogLevel.Information, Index, Status.Done, $"Bode plot measurement complete for Ch{ChannelIndex + 1}.");
             return Status.Done;
         };

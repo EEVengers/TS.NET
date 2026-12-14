@@ -37,12 +37,12 @@ public class BodePlotStep : Step
                 amplitudeVpp = 5.0;
             }
 
-            SigGens.Instance.SetSdgChannel([ChannelIndex]);
-            SigGens.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
-            SigGens.Instance.SetSdgSine(ChannelIndex);
-            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, 1000);
-            SigGens.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
-            SigGens.Instance.SetSdgParameterOffset(ChannelIndex, 0);
+            SigGen.Instance.SetSdgChannel(ChannelIndex);
+            SigGen.Instance.SetSdgLoad(ChannelIndex, ThunderscopeTermination.FiftyOhm);
+            SigGen.Instance.SetSdgSine(ChannelIndex);
+            SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, 1000);
+            SigGen.Instance.SetSdgParameterAmplitude(ChannelIndex, amplitudeVpp);
+            SigGen.Instance.SetSdgParameterOffset(ChannelIndex, 0);
 
             var temperature = Instruments.Instance.GetThunderscopeFpgaTemp();
             var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
@@ -85,13 +85,13 @@ public class BodePlotStep : Step
 
             var bodePoints = new Dictionary<uint, double>();
 
-            SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, 100);
+            SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, 100);
             var signalAtRef = Instruments.Instance.GetThunderscopeVppAtFrequencyLsq(ChannelIndex, 100, SampleRateHz, pathCalibration.BufferInputVpp, resolution, out float rangePercentAtRef) * scaleFactor;
 
             foreach (var frequencyHz in frequenciesHz)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                SigGens.Instance.SetSdgParameterFrequency(ChannelIndex, frequencyHz);
+                SigGen.Instance.SetSdgParameterFrequency(ChannelIndex, frequencyHz);
                 var frequencyToSearch = frequencyHz;
                 if (frequencyHz > nyquistFrequency)
                 {

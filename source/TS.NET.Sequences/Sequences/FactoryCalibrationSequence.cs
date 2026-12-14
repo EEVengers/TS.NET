@@ -568,7 +568,7 @@ public class FactoryCalibrationSequence : Sequence
             new AdcBranchGainPhaseOffsetStep("ADC branch gain - [0,1,2,3] - 165 MSPS", [0,1,2,3], 165_000_000, PgaPreampGain.Low, pgaLadder: 10, Variables),
             new AdcBranchGainPhaseOffsetStep("ADC branch gain - [0,1,2,3] - 100 MSPS", [0,1,2,3], 100_000_000, PgaPreampGain.Low, pgaLadder: 10, Variables),
 #endregion
-            new Step("Disconnect signal generator"){ Action = (CancellationToken cancellationToken) => { SigGens.Instance.SetSdgChannel([]); return Sequencer.Status.Done; }},
+            new Step("Disconnect signal generator"){ Action = (CancellationToken cancellationToken) => { SigGen.Instance.SetSdgChannel(-1); return Sequencer.Status.Done; }},
 
             new Step("Update calibration"){ Action = (CancellationToken cancellationToken) => {
                 Variables.Calibration.Serial = Variables.HwidSerial;
@@ -582,7 +582,7 @@ public class FactoryCalibrationSequence : Sequence
 
             new Step("Cleanup"){ Action = (CancellationToken cancellationToken) => {
                 Instruments.Instance.Close();
-                SigGens.Instance.Close();
+                SigGen.Instance.Close();
                 return Sequencer.Status.Done;
             }},
         ];

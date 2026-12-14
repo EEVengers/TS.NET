@@ -4,7 +4,7 @@ using TS.NET.Sequencer;
 
 namespace TS.NET.Sequences;
 
-public class SigGens
+public class SigGen
 {
     private const int SdgMaxArbitraryLengthBytes = 16_000_000;
 
@@ -14,82 +14,54 @@ public class SigGens
         Square
     }
 
-    private static readonly Lazy<SigGens> lazy = new(() => new SigGens());
-    public static SigGens Instance { get { return lazy.Value; } }
-    private SigGens() { }
+    private static readonly Lazy<SigGen> lazy = new(() => new SigGen());
+    public static SigGen Instance { get { return lazy.Value; } }
+    private SigGen() { }
 
-    private TcpScpiConnection? sigGen1;
-    private TcpScpiConnection? sigGen2;
-    private int[] cachedSigGenChannelIndices = [];
-
-    public void Initialise(string? sigGen1Host, string? sigGen2Host)
+    private TcpScpiConnection? sigGen;
+    private TcpScpiConnection? mux;
+    public void Initialise(string? sigGenHost, string? muxHost)
     {
-        if (string.IsNullOrWhiteSpace(sigGen1Host))
+        if (string.IsNullOrWhiteSpace(sigGenHost))
             throw new ArgumentException();
-        if (string.IsNullOrWhiteSpace(sigGen2Host))
+        if (string.IsNullOrWhiteSpace(muxHost))
             throw new ArgumentException();
 
-        sigGen1 = new TcpScpiConnection();
-        sigGen1.Open(sigGen1Host, 5025);
+        sigGen = new TcpScpiConnection();
+        sigGen.Open(sigGenHost, 5025);
         Logger.Instance.Log(LogLevel.Debug, "SCPI connection to signal generator #1 opened.");
-        sigGen1.WriteLine("*IDN?");
-        var sigGen1Idn = sigGen1.ReadLine();
+        sigGen.WriteLine("*IDN?");
+        var sigGen1Idn = sigGen.ReadLine();
         Logger.Instance.Log(LogLevel.Debug, $"*IDN: {sigGen1Idn}");
         if (!sigGen1Idn.StartsWith("Siglent Technologies,SDG2", StringComparison.OrdinalIgnoreCase))
             throw new ApplicationException("Incorrect response from *IDN?");
 
-        sigGen1.WriteLine("C2:OUTP OFF"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C2:OUTP LOAD, HZ"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C2:OUTP PLRT, NOR"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C2:BSWV WVTP, DC"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C2:BSWV OFST, 0"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C2:BSWV AMP, 0"); SdgWaitForCompletion(sigGen1);
+        sigGen.WriteLine("C1:OUTP OFF"); SdgWaitForCompletion(sigGen);
+        sigGen.WriteLine("C1:OUTP LOAD, HZ"); SdgWaitForCompletion(sigGen);
+        sigGen.WriteLine("C1:OUTP PLRT, NOR"); SdgWaitForCompletion(sigGen);
+        sigGen.WriteLine("C1:BSWV WVTP, DC"); SdgWaitForCompletion(sigGen);
+        sigGen.WriteLine("C1:BSWV OFST, 0"); SdgWaitForCompletion(sigGen);
+        sigGen.WriteLine("C1:BSWV AMP, 0"); SdgWaitForCompletion(sigGen);
 
-        sigGen1.WriteLine("C1:OUTP OFF"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C1:OUTP LOAD, HZ"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C1:OUTP PLRT, NOR"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C1:BSWV WVTP, DC"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C1:BSWV OFST, 0"); SdgWaitForCompletion(sigGen1);
-        sigGen1.WriteLine("C1:BSWV AMP, 0"); SdgWaitForCompletion(sigGen1);
-
-        sigGen2 = new TcpScpiConnection();
-        sigGen2.Open(sigGen2Host, 5025);
-        Logger.Instance.Log(LogLevel.Debug, "SCPI connection to signal generator #2 opened.");
-        sigGen2.WriteLine("*IDN?");
-        var sigGen2Idn = sigGen2.ReadLine();
-        Logger.Instance.Log(LogLevel.Debug, $"*IDN: {sigGen2Idn}");
-        if (!sigGen2Idn.StartsWith("Siglent Technologies,SDG2", StringComparison.OrdinalIgnoreCase))
-            throw new ApplicationException("Incorrect response from *IDN?");
-
-        sigGen2.WriteLine("C2:OUTP OFF"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C2:OUTP LOAD, HZ"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C2:OUTP PLRT, NOR"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C2:BSWV WVTP, DC"); SdgWaitForCompletion(sigGen1);
-        sigGen2.WriteLine("C2:BSWV OFST, 0"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C2:BSWV AMP, 0"); SdgWaitForCompletion(sigGen2);
-
-        sigGen2.WriteLine("C1:OUTP OFF"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C1:OUTP LOAD, HZ"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C1:OUTP PLRT, NOR"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C1:BSWV WVTP, DC"); SdgWaitForCompletion(sigGen1);
-        sigGen2.WriteLine("C1:BSWV OFST, 0"); SdgWaitForCompletion(sigGen2);
-        sigGen2.WriteLine("C1:BSWV AMP, 0"); SdgWaitForCompletion(sigGen2);
+        mux = new TcpScpiConnection();
+        mux.Open(muxHost, 5025);
     }
 
     public void Close()
     {
-        SetSdgChannel([]);
-        sigGen1?.Close();
-        sigGen2?.Close();
+        SetSdgChannel(-1);
+        sigGen?.Close();
+        mux?.Close();
     }
 
-    public void SetSdgChannel(int[] channelIndices)
+    public void SetSdgChannel(int channelIndex)
     {
-        EnsureSdgOutputState(sigGen1, "C1", channelIndices.Contains(0));
-        EnsureSdgOutputState(sigGen1, "C2", channelIndices.Contains(1));
-        EnsureSdgOutputState(sigGen2, "C1", channelIndices.Contains(2));
-        EnsureSdgOutputState(sigGen2, "C2", channelIndices.Contains(3));
-        cachedSigGenChannelIndices = channelIndices;
+        EnsureSdgOutputState(sigGen, "C1", true);
+
+        if (channelIndex == -1)
+            mux.WriteLine("ALLCH,NC");
+        else 
+            mux.WriteLine("CH" + (channelIndex+1).ToString() + ",SDG1");
 
         void EnsureSdgOutputState(TcpScpiConnection? sigGen, string sdgChannel, bool shouldBeOn)
         {
@@ -401,30 +373,13 @@ public class SigGens
 
     private void GetSdgReference(int channelIndex, out TcpScpiConnection sigGen, out string sdgChannel)
     {
-        if (sigGen1 == null || sigGen2 == null)
+        if (this.sigGen == null)
             throw new NullReferenceException();
 
-        switch (channelIndex)
-        {
-            case 0:
-                sigGen = sigGen1;
-                sdgChannel = "C1";
-                return;
-            case 1:
-                sigGen = sigGen1;
-                sdgChannel = "C2";
-                return;
-            case 2:
-                sigGen = sigGen2;
-                sdgChannel = "C1";
-                return;
-            case 3:
-                sigGen = sigGen2;
-                sdgChannel = "C2";
-                return;
-            default:
-                throw new NotImplementedException();
-        }
+        sigGen = this.sigGen;
+        sdgChannel = "C1";
+        return;
+
     }
 
     //private string GetSdgBasicWaveformParameter(TcpScpiConnection sigGen, string sdgChannel, string key)

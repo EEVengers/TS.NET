@@ -18,7 +18,7 @@ public class BufferInputVppStep : Step
             Instruments.Instance.SetThunderscopeResolution(AdcResolution.EightBit);
             Instruments.Instance.SetThunderscopeRate(sampleRateHz);
 
-            SigGens.Instance.SetSdgChannel([channelIndex]);
+            SigGen.Instance.SetSdgChannel(channelIndex);
             //SigGens.Instance.SetSdgDc(channelIndex);
             //SigGens.Instance.SetSdgParameterOffset(channelIndex, 0);
 

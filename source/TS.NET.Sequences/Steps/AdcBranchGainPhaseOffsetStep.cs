@@ -24,7 +24,7 @@ public class AdcBranchGainPhaseOffsetStep : Step
 
             //var frequencyHz = (uint)(rateHz / 1000.0);
             uint frequencyHz = 1000;
-            SigGens.Instance.SetSdgChannel(channelIndices);
+            
 
             // Setup the frontend for each channel
             foreach (var channelIndex in channelIndices)
@@ -34,10 +34,11 @@ public class AdcBranchGainPhaseOffsetStep : Step
                 var trimDacZero = Utility.GetTrimDacZero(temperature, pathCalibration.TrimDacZeroM, pathCalibration.TrimDacZeroC);
                 Instruments.Instance.SetThunderscopeCalManual1M(channelIndex, trimDacZero, pathCalibration.TrimDPot, pathCalibration.PgaPreampGain, pathCalibration.PgaLadder, variables.FrontEndSettlingTimeMs);
 
-                SigGens.Instance.SetSdgSine(channelIndex);
-                SigGens.Instance.SetSdgParameterAmplitude(channelIndex, pathCalibration.BufferInputVpp * 0.8);
-                SigGens.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
-                SigGens.Instance.SetSdgParameterOffset(channelIndex, 0);
+                SigGen.Instance.SetSdgChannel(channelIndex); // TODO, make sure this works with mux!
+                SigGen.Instance.SetSdgSine(channelIndex);
+                SigGen.Instance.SetSdgParameterAmplitude(channelIndex, pathCalibration.BufferInputVpp * 0.8);
+                SigGen.Instance.SetSdgParameterFrequency(channelIndex, frequencyHz);
+                SigGen.Instance.SetSdgParameterOffset(channelIndex, 0);
             }
 
             GetBranchData(out var branchScalesBefore, out var normalisedPhasesBefore, out var normalisedOffsetsBefore);

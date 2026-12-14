@@ -8,7 +8,7 @@ public class InitialiseSigGensStep : Step
     {
         Action = (CancellationToken cancellationToken) =>
         {
-            SigGens.Instance.Initialise(variables.SigGen1Host, variables.SigGen2Host);
+            SigGen.Instance.Initialise(variables.SigGen1Host, variables.SigGen2Host);
             Logger.Instance.Log(LogLevel.Information, Index, Status.Done, $"Instruments initialised");
             return Status.Done;
         };
